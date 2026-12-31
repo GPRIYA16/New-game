@@ -33,7 +33,8 @@
     lastTime: 0,
     fractureTimer: 0,
     flashMsg: "",
-    flashTimer: 0
+    flashTimer: 0,
+    tutorialActive: true
   };
 
   function initDials() {
@@ -71,7 +72,8 @@
     state.fractures = [];
     state.particles = [];
     state.fractureTimer = 1.2;
-    state.flashMsg = "SYNCHRONIZE VALVES ON THE MASTER BEAT";
+    state.tutorialActive = true;
+    state.flashMsg = "TUTORIAL: SYNC VALVE 1 ON THE MASTER BEAT";
     state.flashTimer = 2.2;
     initDials();
     updateHud();
@@ -116,8 +118,13 @@
       dial.cooldown = 1.6;
       state.score += 150;
       state.syncScore = Math.min(100, state.syncScore + 8);
-      state.flashMsg = `${dial.label} SPLIT SYNCED +150`;
-      state.flashTimer = 1.1;
+      if (state.tutorialActive) {
+        state.tutorialActive = false;
+        state.flashMsg = "SYNCED! FROST FRACTURES NOW ACTIVE";
+      } else {
+        state.flashMsg = `${dial.label} SPLIT SYNCED +150`;
+      }
+      state.flashTimer = 1.2;
       spawnParticles(dial.x, dial.y, "#5ce1e6", 18);
     } else if (aligned || onBeat) {
       state.score += 50;
@@ -253,30 +260,32 @@
       }
     }
 
-    // Update brittle frost fractures
-    state.fractureTimer -= dt;
-    if (state.fractureTimer <= 0) {
-      spawnFracture();
-      state.fractureTimer = 1.6;
-    }
+    // Update brittle frost fractures (inactive during tutorial)
+    if (!state.tutorialActive) {
+      state.fractureTimer -= dt;
+      if (state.fractureTimer <= 0) {
+        spawnFracture();
+        state.fractureTimer = 1.6;
+      }
 
-    for (let i = state.fractures.length - 1; i >= 0; i--) {
-      const f = state.fractures[i];
-      if (f.warnTime > 0) {
-        f.warnTime -= dt;
-      } else {
-        f.activeTime -= dt;
-        if (f.hitCooldown > 0) f.hitCooldown -= dt;
-        const dist = Math.hypot(state.probe.x - f.x, state.probe.y - f.y);
-        if (dist < f.radius + state.probe.radius && f.hitCooldown <= 0) {
-          state.integrity = Math.max(0, state.integrity - 14);
-          f.hitCooldown = 0.6;
-          state.flashMsg = "FROST FRACTURE HIT! -14% INTEGRITY";
-          state.flashTimer = 1.0;
-          spawnParticles(state.probe.x, state.probe.y, "#ff5c77", 16);
-        }
-        if (f.activeTime <= 0) {
-          state.fractures.splice(i, 1);
+      for (let i = state.fractures.length - 1; i >= 0; i--) {
+        const f = state.fractures[i];
+        if (f.warnTime > 0) {
+          f.warnTime -= dt;
+        } else {
+          f.activeTime -= dt;
+          if (f.hitCooldown > 0) f.hitCooldown -= dt;
+          const dist = Math.hypot(state.probe.x - f.x, state.probe.y - f.y);
+          if (dist < f.radius + state.probe.radius && f.hitCooldown <= 0) {
+            state.integrity = Math.max(0, state.integrity - 14);
+            f.hitCooldown = 0.6;
+            state.flashMsg = "FROST FRACTURE HIT! -14% INTEGRITY";
+            state.flashTimer = 1.0;
+            spawnParticles(state.probe.x, state.probe.y, "#ff5c77", 16);
+          }
+          if (f.activeTime <= 0) {
+            state.fractures.splice(i, 1);
+          }
         }
       }
     }
@@ -299,10 +308,13 @@
   }
 
   function draw() {
-    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#030910";
+    ctx.fillRect(0, 0, W, H);
 
-    // Vault grid background
-    ctx.strokeStyle = "rgba(92, 225, 230, 0.06)";
+    // Muted cryogenic vault background panels & grid (low contrast)
+    ctx.fillStyle = "rgba(8, 20, 32, 0.55)";
+    ctx.fillRect(24, 48, W - 48, H - 140);
+    ctx.strokeStyle = "rgba(92, 225, 230, 0.04)";
     ctx.lineWidth = 1;
     for (let x = 0; x < W; x += 40) {
       ctx.beginPath();
@@ -425,6 +437,15 @@
       ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
     }
     ctx.globalAlpha = 1;
+
+    // Tutorial first-interaction hint (removed after first successful sync)
+    if (state.running && state.tutorialActive && state.dials[0]) {
+      const d0 = state.dials[0];
+      ctx.fillStyle = "#ffb347";
+      ctx.font = "bold 12px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("HINT: PRESS [1] OR [SPACE] ON THE BEAT", d0.x, d0.y - d0.radius - 14);
+    }
 
     // Flash message
     if (state.flashTimer > 0 && state.flashMsg) {
