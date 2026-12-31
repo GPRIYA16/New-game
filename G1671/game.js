@@ -186,21 +186,27 @@
     state.keys[e.code] = false;
   });
 
-  canvas.addEventListener("mousemove", (e) => {
+  function mapPointerToCanvas(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     const scaleX = W / rect.width;
     const scaleY = H / rect.height;
-    state.probe.x = (e.clientX - rect.left) * scaleX;
-    state.probe.y = (e.clientY - rect.top) * scaleY;
+    return {
+      x: Math.max(0, Math.min(W, (clientX - rect.left) * scaleX)),
+      y: Math.max(0, Math.min(H, (clientY - rect.top) * scaleY))
+    };
+  }
+
+  canvas.addEventListener("mousemove", (e) => {
+    const pt = mapPointerToCanvas(e.clientX, e.clientY);
+    state.probe.x = pt.x;
+    state.probe.y = pt.y;
   });
 
   canvas.addEventListener("mousedown", (e) => {
     if (!state.running) return;
-    const rect = canvas.getBoundingClientRect();
-    const mx = (e.clientX - rect.left) * (W / rect.width);
-    const my = (e.clientY - rect.top) * (H / rect.height);
+    const pt = mapPointerToCanvas(e.clientX, e.clientY);
     for (const d of state.dials) {
-      if (Math.hypot(mx - d.x, my - d.y) <= d.radius + 12) {
+      if (Math.hypot(pt.x - d.x, pt.y - d.y) <= d.radius + 12) {
         state.selectedDial = d.id;
         triggerSplit(d.id);
         break;
