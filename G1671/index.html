@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G1671 — Cryo-Chronograph Vault</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="hud-bar">
+      <div class="brand">
+        <span class="badge">G1671</span>
+        <span class="title">CRYO-CHRONOGRAPH VAULT</span>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <span class="label">SCORE</span>
+          <span id="scoreVal" class="value">0</span>
+        </div>
+        <div class="stat">
+          <span class="label">SYNC</span>
+          <span id="syncVal" class="value">100%</span>
+        </div>
+        <div class="stat">
+          <span class="label">INTEGRITY</span>
+          <span id="integrityVal" class="value">100%</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="gameCanvas" width="960" height="580"></canvas>
+
+      <div id="startOverlay" class="overlay">
+        <div class="panel">
+          <div class="eyebrow">CRYOGENIC STORAGE VAULT // SECTOR 1671</div>
+          <h1>CRYO-CHRONOGRAPH</h1>
+          <p class="subtitle">
+            Split lap hands across frost valve arrays on the master beat, balance throughput
+            between Chute Alpha &amp; Chute Beta, and steer clear of brittle frost fractures.
+          </p>
+          <div class="controls-grid">
+            <div><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> or <kbd>SPACE</kbd> — Split / Sync active valve</div>
+            <div><kbd>A</kbd> / <kbd>D</kbd> or <kbd>◀</kbd> / <kbd>▶</kbd> — Balance Chute A / B</div>
+            <div><kbd>MOUSE</kbd> — Steer cryo-probe clear of frost fractures</div>
+          </div>
+          <button id="startBtn" class="btn-primary" type="button">START SHIFT</button>
+        </div>
+      </div>
+
+      <div id="gameOverOverlay" class="overlay hidden">
+        <div class="panel">
+          <div class="eyebrow">VAULT CONTAINMENT BREACH</div>
+          <h2>SHIFT TERMINATED</h2>
+          <p id="finalScoreText" class="subtitle">Final Score: 0</p>
+          <button id="restartBtn" class="btn-primary" type="button">RESTART SHIFT</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
